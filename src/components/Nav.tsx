@@ -11,7 +11,7 @@ import type { UserRow } from "@/types";
 const LINKS = [
   { href: "/", label: "the feed" },
   { href: "/match", label: "the shuffle" },
-  { href: "/monetize", label: "the money table" },
+  
 ];
 
 export function Nav({ user }: { user: UserRow | null }) {
