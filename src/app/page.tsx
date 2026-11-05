@@ -196,7 +196,7 @@ export default async function FeedPage() {
                 {[
                   "press one button on the shuffle page",
                   "you get exactly one human, chosen by nothing you can control",
-                  "talk until you don't. then it's gone",
+                  "talk until you don't. then it's gone"
                 ].map((t, i) => (
                   <li key={i} className="flex gap-2.5">
                     <span className="font-display text-base font-extrabold text-signal">
