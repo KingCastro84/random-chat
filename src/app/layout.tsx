@@ -54,7 +54,7 @@ export default async function RootLayout({
               </p>
               <p className="mt-2 max-w-sm text-sm text-ink-soft">
                 Humans only. No profiles, no algorithm, no memory — matches
-                dissolve when you do. Ads keep the lights on.
+                dissolve when you do.
               </p>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 font-ui text-[11px] uppercase tracking-[0.16em] text-ink-soft">
