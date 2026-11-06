@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ChatMessage, MatchInfo, UserRow } from "@/types";
 import { Dice } from "./Dice";
-import { AdSlot } from "./AdSlot";
 import { cls, timeAgo } from "@/lib/util";
 import { sound } from "@/lib/sound";
 
@@ -335,19 +334,6 @@ export function MatchRoom({ user }: { user: UserRow }) {
               >
                 end match
               </button>
-            </div>
-
-            {/* interstitial ad slot */}
-            <div className="mt-4">
-              <div className="mb-1.5 flex items-center justify-between">
-                <p className="font-ui text-[9px] uppercase tracking-[0.18em] text-ink-faint">
-                  sponsored · this ad helps support the wire
-                </p>
-                <p className="font-ui text-[9px] uppercase tracking-[0.14em] text-ink-faint">
-                  monetization
-                </p>
-              </div>
-              <AdSlot variant="interstitial" />
             </div>
 
             {/* chat */}

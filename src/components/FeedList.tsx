@@ -6,7 +6,6 @@ import type { FeedPost } from "@/types";
 import { TAGS, cls, type TagKey } from "@/lib/util";
 import { sound } from "@/lib/sound";
 import { PostCard } from "./PostCard";
-import { AdSlot } from "./AdSlot";
 
 type SortMode = "freshest" | "supported" | "advice_first";
 
@@ -113,15 +112,6 @@ export function FeedList({
         {visible.map((p, i) => (
           <div key={p.id} className="space-y-5">
             <PostCard post={p} userId={userId} index={i} />
-            {i % 4 === 3 && (
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: Math.min((i + 1) * 0.07, 0.6) }}
-              >
-                <AdSlot variant="feed" />
-              </motion.div>
-            )}
           </div>
         ))}
       </div>

@@ -64,10 +64,7 @@ export default async function RootLayout({
               <Link href="/match" className="hover:text-signal">
                 the shuffle
               </Link>
-              <Link href="/monetize" className="hover:text-signal">
-                the money table
-              </Link>
-              <span className="text-ink-faint">
+<span className="text-ink-faint">
                 © {new Date().getFullYear()} random
               </span>
             </div>

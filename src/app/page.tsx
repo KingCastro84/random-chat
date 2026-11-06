@@ -7,7 +7,6 @@ import { getSessionUser } from "@/lib/session";
 import { Scramble } from "@/components/Scramble";
 import { Ticker } from "@/components/Ticker";
 import { Composer } from "@/components/Composer";
-import { AdSlot } from "@/components/AdSlot";
 import { FeedList } from "@/components/FeedList";
 import { Dice } from "@/components/Dice";
 
@@ -146,12 +145,7 @@ export default async function FeedPage() {
         <Ticker />
       </div>
 
-      {/* masthead leaderboard ad */}
-      <div className="mx-auto max-w-6xl px-5 pt-6">
-        <AdSlot variant="leaderboard" />
-      </div>
-
-      {/* feed + rail */}
+{/* feed + rail */}
       <div className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0 space-y-5">
           <Composer userId={me.id} />
@@ -186,9 +180,7 @@ export default async function FeedPage() {
               </ul>
             </div>
 
-            <AdSlot variant="box" />
-
-            <div className="border-2 border-dashed border-ink/40 bg-paper p-4">
+<div className="border-2 border-dashed border-ink/40 bg-paper p-4">
               <p className="font-ui text-[10px] font-bold uppercase tracking-[0.2em] text-ink-soft">
                 how the shuffle works
               </p>
