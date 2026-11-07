@@ -11,7 +11,6 @@ import { FeedList } from "@/components/FeedList";
 import { Dice } from "@/components/Dice";
 
 export const dynamic = "force-dynamic";
-
 export default async function FeedPage() {
   const me = await getSessionUser();
   if (!me) redirect("/join");
