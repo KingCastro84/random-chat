@@ -6,6 +6,9 @@ export type UserRow = {
   color: string;
   isBot: boolean;
   createdAt: Date;
+  /** the viewer's own approximate location (null = not shared) */
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export type PostComment = {
@@ -50,12 +53,16 @@ export type MatchPartner = {
   bio: string | null;
   color: string;
   isBot: boolean;
+  /** rounded/bucketed distance in km; null if either side hides their location */
+  distanceKm: number | null;
 };
 
 export type MatchInfo = {
   id: number;
   partner: MatchPartner;
   createdAt: Date;
+  /** true when no human fit the chosen distance and a resident picked up instead */
+  fallback?: boolean;
 };
 
 export type ChatMessage = {

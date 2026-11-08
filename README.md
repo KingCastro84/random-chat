@@ -10,7 +10,7 @@
 
 ### 1. The Wire (Reddit-Style Stranger Feed & Advice Forum)
 - **Share Your Day**: Expressive composer with daily spark prompts, mood tags (`story`, `advice`, `vent`, `win`), and real-time word counting.
-- **Stranger Comments & Advice**: Deep-dive comment threads giving genuine, empathetic feedback with timestamp relative formatting.
+- **Stranger Comments & Advice**: Deep-dive comment threads giving genuine, empathetic feedback with live relative timestamps ("2 minutes ago", "3 hours ago", "2 days ago").
 - **Support / Upvotes**: Community upvoting with tactile micro-physics and sound feedback.
 - **Feed Filtering & Sorting**: Filter by tags (`advice`, `story`, `vent`, `win`) and sort by `freshest`, `top supported`, or `advice wanted`.
 
@@ -19,6 +19,14 @@
 - **Residents on Duty**: Authentic, always-active resident strangers (Mara the baker, Jules the sound engineer, Tessa the hiker, Kojo the barista, Ivy the night nurse) ensure visitors are never left waiting.
 - **Live Animated Chat Room**: Real-time message streaming, typing indicators, quick advice prompts, and sound effects.
 - **Zero Memory & Ephemeral**: Matches and chats dissolve when ended—no history, no profiles, no tracking.
+
+### 2b. Location-aware matching
+- **Choose who you meet**: *close by* (within 100 km), *anyone*, or *far away* (1,500+ km apart). Both people's wishes must be satisfied by the distance between them before they are paired.
+- **Share your location your way**: browser location, or pick a big city if you'd rather not (or can't) share GPS. Remove it any time.
+- **Privacy first**: coordinates are rounded to ~1 km, are never sent to other users, and partners only see a rough distance ("within 5 km", "about 45 km away", "about 3,400 km away"). Residents have no location.
+- **Honest fallback**: if nobody fitting is online, a resident picks up and the room says so.
+- Tune the distances in `src/lib/geo.ts` (`NEAR_MAX_KM`, `FAR_MIN_KM`).
+- PostgreSQL users: run `scripts/migrations/001_location_and_matching.sql` (or `npx drizzle-kit push`). The built-in local store needs nothing.
 
 ### 3. Monetization Engine (Google AdSense & House Ad Network)
 - **Google AdSense Native Integration**:

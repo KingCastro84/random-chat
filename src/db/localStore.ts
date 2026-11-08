@@ -10,6 +10,9 @@ export interface UserItem {
   color: string;
   isBot: boolean;
   createdAt: Date;
+  lat?: number | null;
+  lng?: number | null;
+  locationUpdatedAt?: Date | null;
 }
 
 export interface PostItem {
@@ -39,6 +42,10 @@ export interface CommentItem {
 export interface MatchQueueItem {
   userId: number;
   since: Date;
+  pref?: string;
+  lat?: number | null;
+  lng?: number | null;
+  seenAt?: Date;
 }
 
 export interface MatchItem {

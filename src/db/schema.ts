@@ -3,6 +3,7 @@ import {
   text,
   integer,
   boolean,
+  doublePrecision,
   timestamp,
   uniqueIndex,
   unique,
@@ -16,6 +17,10 @@ export const users = pgTable("users", {
   bio: text(),
   color: text().notNull().default("#FF4D12"),
   isBot: boolean().notNull().default(false),
+  // approximate location (rounded to ~1 km). Never sent to other users.
+  lat: doublePrecision(),
+  lng: doublePrecision(),
+  locationUpdatedAt: timestamp({ withTimezone: true }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -60,6 +65,13 @@ export const matchQueue = pgTable(
   {
     userId: integer().primaryKey().references(() => users.id),
     since: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    // who they want to meet: near | far | anyone
+    pref: text().notNull().default("anyone"),
+    // snapshot of their location when the search started
+    lat: doublePrecision(),
+    lng: doublePrecision(),
+    // refreshed on every poll, so people who closed the tab drop out of matching
+    seenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("queue_since_idx").on(t.since)],
 );

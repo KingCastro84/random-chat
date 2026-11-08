@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { FeedPost } from "@/types";
-import { TAGS, cls, hashTilt, timeAgo } from "@/lib/util";
+import { TAGS, cls, hashTilt } from "@/lib/util";
+import { TimeAgo } from "@/components/TimeAgo";
 import { sound } from "@/lib/sound";
 import { AutoTextarea } from "@/components/AutoTextarea";
 
@@ -95,7 +96,7 @@ export function PostCard({
             )}
           </p>
           <p className="font-ui text-[10px] uppercase tracking-[0.14em] text-ink-faint">
-            {timeAgo(post.createdAt)} ago
+            <TimeAgo date={post.createdAt} />
           </p>
         </div>
         <span
@@ -191,7 +192,7 @@ export function PostCard({
                     <p className="font-ui text-[11px] font-bold text-ink">
                       @{c.handle}
                       <span className="ml-2 font-normal text-ink-faint">
-                        {timeAgo(c.createdAt)} ago
+                        <TimeAgo date={c.createdAt} />
                       </span>
                     </p>
                     <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">

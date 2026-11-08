@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ChatMessage, MatchInfo, UserRow } from "@/types";
 import { Dice } from "./Dice";
-import { cls, timeAgo } from "@/lib/util";
+import { cls } from "@/lib/util";
+import { TimeAgo } from "@/components/TimeAgo";
+import { MatchPrefs } from "@/components/MatchPrefs";
+import { PREFS, formatDistance, type MatchPref } from "@/lib/geo";
 import { sound } from "@/lib/sound";
 import { AutoTextarea } from "@/components/AutoTextarea";
 
@@ -33,6 +36,8 @@ export function MatchRoom({ user }: { user: UserRow }) {
   const [lineIdx, setLineIdx] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [pref, setPref] = useState<MatchPref>("anyone");
+  const [hasLocation, setHasLocation] = useState(user.lat != null && user.lng != null);
   const boxRef = useRef<HTMLDivElement>(null);
   const prevMsgCountRef = useRef(0);
 
@@ -127,7 +132,7 @@ export function MatchRoom({ user }: { user: UserRow }) {
       const res = await fetch("/api/match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id }),
+        body: JSON.stringify({ userId: user.id, pref }),
       });
       const d = await res.json();
       if (d.status === "matched") enterRoom(d.match);
@@ -226,9 +231,16 @@ export function MatchRoom({ user }: { user: UserRow }) {
                 {error}
               </p>
             )}
+            <MatchPrefs
+              pref={pref}
+              onPref={setPref}
+              hasLocation={hasLocation}
+              onLocationChange={setHasLocation}
+            />
             <button
               onClick={start}
-              className="mt-6 border-2 border-ink bg-signal px-10 py-4 font-ui text-sm font-bold uppercase tracking-[0.18em] text-cream shadow-hard transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0"
+              disabled={pref !== "anyone" && !hasLocation}
+              className="mt-6 border-2 border-ink bg-signal px-10 py-4 font-ui text-sm font-bold uppercase tracking-[0.18em] text-cream shadow-hard transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-x-0 disabled:hover:translate-y-0"
             >
               find me a stranger
             </button>
@@ -278,10 +290,16 @@ export function MatchRoom({ user }: { user: UserRow }) {
                 </motion.p>
               </AnimatePresence>
             </div>
+            {pref !== "anyone" && (
+              <p className="mt-3 font-ui text-[10px] uppercase tracking-[0.18em] text-cream/50">
+                looking for someone {PREFS[pref].label} · {PREFS[pref].blurb}
+              </p>
+            )}
             <button
               onClick={() => {
                 sound.click();
                 setPhase("idle");
+                fetch(`/api/match?userId=${user.id}`, { method: "DELETE" }).catch(() => {});
               }}
               className="mt-8 border-2 border-cream/40 px-5 py-2 font-ui text-[11px] font-bold uppercase tracking-[0.16em] text-cream/70 transition-colors hover:border-cream hover:text-cream"
             >
@@ -320,13 +338,18 @@ export function MatchRoom({ user }: { user: UserRow }) {
                 <p className="mt-1 truncate text-xs text-ink-soft">
                   {match.partner.bio || "a stranger. like you."}
                 </p>
+                {!match.partner.isBot && (
+                  <p className="mt-1 font-ui text-[10px] font-bold uppercase tracking-[0.14em] text-verd">
+                    {formatDistance(match.partner.distanceKm)}
+                  </p>
+                )}
               </div>
               <div className="hidden text-right sm:block">
                 <p className="font-ui text-[10px] uppercase tracking-[0.16em] text-ink-faint">
                   connected
                 </p>
                 <p className="font-display text-sm font-bold">
-                  {timeAgo(match.createdAt)} ago
+                  <TimeAgo date={match.createdAt} />
                 </p>
               </div>
               <button
@@ -336,6 +359,13 @@ export function MatchRoom({ user }: { user: UserRow }) {
                 end match
               </button>
             </div>
+
+            {match.fallback && (
+              <p className="mt-4 border-2 border-signal bg-signal/10 px-3 py-2 font-ui text-xs font-bold text-signal">
+                nobody {PREFS[pref].label} is online right now, so a resident picked up
+                instead. shuffle again in a bit to try for a real neighbour.
+              </p>
+            )}
 
             {/* chat */}
             <div className="mt-4 border-2 border-ink bg-cream shadow-hard">
@@ -368,7 +398,7 @@ export function MatchRoom({ user }: { user: UserRow }) {
                           mine && "text-right",
                         )}
                       >
-                        {mine ? "you" : `@${match.partner.handle}`} · {timeAgo(m.createdAt)} ago
+                        {mine ? "you" : `@${match.partner.handle}`} · <TimeAgo date={m.createdAt} />
                       </p>
                     </motion.div>
                   );
