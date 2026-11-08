@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
   const [row] = await db
     .insert(posts)
-    .values({ userId: uid, title, body: body.slice(0, 900), tag })
+    .values({ userId: uid, title, body, tag })
     .returning();
 
   revalidatePath("/", "layout");

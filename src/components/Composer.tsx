@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { TAGS, cls, type TagKey } from "@/lib/util";
 import { sound } from "@/lib/sound";
+import { AutoTextarea } from "@/components/AutoTextarea";
 
 const PROMPTS = [
   { text: "Sent my letter of resignation today.", tag: "advice" as TagKey },
@@ -91,11 +92,12 @@ export function Composer({ userId }: { userId: number }) {
         className="w-full border-b-2 border-dashed border-ink/30 bg-transparent pb-2 font-display text-2xl font-bold leading-snug outline-none placeholder:text-ink-faint focus:border-signal"
       />
 
-      <textarea
+      <AutoTextarea
         value={body}
-        onChange={(e) => setBody(e.target.value.slice(0, 900))}
-        placeholder="…and the rest, if you want it. Strangers have heard it all. Ask for advice, share what happened, or vent."
+        onChange={(e) => setBody(e.target.value)}
+        placeholder="…and the rest, if you want it. Strangers have heard it all. Ask for advice, share what happened, or vent. Write as much as you like."
         rows={3}
+        maxHeight={480}
         className="mt-3 w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-ink-faint"
       />
 
@@ -139,7 +141,7 @@ export function Composer({ userId }: { userId: number }) {
           </button>
         ))}
         <span className="ml-auto hidden font-ui text-[10px] text-ink-faint sm:block">
-          {body.length}/900
+          {body.trim() ? body.trim().split(/\s+/).length : 0} words
         </span>
         <button
           onClick={submit}

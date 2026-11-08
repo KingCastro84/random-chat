@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { FeedPost } from "@/types";
 import { TAGS, cls, hashTilt, timeAgo } from "@/lib/util";
 import { sound } from "@/lib/sound";
+import { AutoTextarea } from "@/components/AutoTextarea";
 
 const TAG_STYLES: Record<string, string> = {
   story: "border-ink/50 text-ink-soft bg-paper/60",
@@ -111,7 +112,7 @@ export function PostCard({
         {post.title}
       </h3>
       {post.body && (
-        <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+        <p className="mt-2.5 max-w-2xl whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink-soft">
           {post.body}
         </p>
       )}
@@ -193,19 +194,25 @@ export function PostCard({
                         {timeAgo(c.createdAt)} ago
                       </span>
                     </p>
-                    <p className="text-sm leading-relaxed text-ink-soft">
+                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-soft">
                       {c.body}
                     </p>
                   </div>
                 </div>
               ))}
               <div className="flex gap-2 pt-2">
-                <input
+                <AutoTextarea
                   value={comment}
-                  onChange={(e) => setComment(e.target.value.slice(0, 400))}
-                  onKeyDown={(e) => e.key === "Enter" && addComment()}
-                  placeholder="give constructive advice or share your perspective…"
-                  className="min-w-0 flex-1 border-2 border-ink/30 bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-ink"
+                  onChange={(e) => setComment(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter sends, Shift+Enter adds a new line
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      addComment();
+                    }
+                  }}
+                  placeholder="give constructive advice or share your perspective… (shift+enter for a new line)"
+                  className="min-w-0 flex-1 resize-none border-2 border-ink/30 bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-ink"
                 />
                 <button
                   onClick={addComment}

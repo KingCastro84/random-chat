@@ -6,6 +6,7 @@ import type { ChatMessage, MatchInfo, UserRow } from "@/types";
 import { Dice } from "./Dice";
 import { cls, timeAgo } from "@/lib/util";
 import { sound } from "@/lib/sound";
+import { AutoTextarea } from "@/components/AutoTextarea";
 
 const SEARCH_LINES = [
   "listening for a signal across the wire…",
@@ -354,11 +355,11 @@ export function MatchRoom({ user }: { user: UserRow }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       transition={{ duration: 0.25 }}
                       className={cls(
-                        "max-w-[80%] border-2 border-ink px-3.5 py-2.5",
+                        "min-w-0 max-w-[80%] border-2 border-ink px-3.5 py-2.5",
                         mine ? "ml-auto bg-ink text-cream shadow-hard-sm" : "bg-paper shadow-hard-sm",
                       )}
                     >
-                      <p className="whitespace-pre-wrap text-[14px] leading-relaxed">
+                      <p className="whitespace-pre-wrap break-words text-[14px] leading-relaxed">
                         {m.body}
                       </p>
                       <p
@@ -420,12 +421,18 @@ export function MatchRoom({ user }: { user: UserRow }) {
               </div>
 
               <div className="flex gap-2 border-t-2 border-ink p-3">
-                <input
+                <AutoTextarea
                   value={input}
-                  onChange={(e) => setInput(e.target.value.slice(0, 600))}
-                  onKeyDown={(e) => e.key === "Enter" && send()}
-                  placeholder="say it like nobody's watching. a stranger is."
-                  className="min-w-0 flex-1 border-2 border-ink/30 bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Enter sends, Shift+Enter adds a new line
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      send();
+                    }
+                  }}
+                  placeholder="say it like nobody's watching. a stranger is. (shift+enter for a new line)"
+                  className="min-w-0 flex-1 resize-none border-2 border-ink/30 bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink"
                 />
                 <button
                   onClick={send}
