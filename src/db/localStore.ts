@@ -13,6 +13,8 @@ export interface UserItem {
   lat?: number | null;
   lng?: number | null;
   locationUpdatedAt?: Date | null;
+  plan?: string;
+  proUntil?: Date | null;
 }
 
 export interface PostItem {
@@ -52,7 +54,13 @@ export interface MatchItem {
   id: number;
   userA: number;
   userB: number;
-  status: "active" | "ended";
+  status: "active" | "saved" | "ended";
+  keepA?: boolean;
+  keepB?: boolean;
+  pinnedAtA?: Date | null;
+  pinnedAtB?: Date | null;
+  favA?: boolean;
+  favB?: boolean;
   createdAt: Date;
   endedAt: Date | null;
 }
@@ -62,6 +70,46 @@ export interface MessageItem {
   matchId: number;
   senderId: number;
   body: string;
+  kind?: string;
+  fileId?: string | null;
+  mime?: string | null;
+  size?: number | null;
+  durationSec?: number | null;
+  expiresAt?: Date | null;
+  createdAt: Date;
+}
+
+export interface GameItem {
+  id: number;
+  matchId: number;
+  type: string;
+  status: string;
+  p0: number;
+  p1: number;
+  state: string;
+  winnerId: number | null;
+  result: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface BusinessItem {
+  id: number;
+  ownerId: number;
+  name: string;
+  tagline: string;
+  category: string;
+  keywords: string;
+  link: string;
+  cta: string;
+  scope: string;
+  city: string | null;
+  lat: number | null;
+  lng: number | null;
+  radiusKm: number | null;
+  enabled: boolean;
+  impressions: number;
+  clicks: number;
   createdAt: Date;
 }
 
@@ -88,6 +136,8 @@ export interface DatabaseState {
   matches: MatchItem[];
   messages: MessageItem[];
   ads: AdItem[];
+  games: GameItem[];
+  businesses: BusinessItem[];
 }
 
 const DATA_DIR = path.join(process.cwd(), ".data");
@@ -482,6 +532,8 @@ function initialData(): DatabaseState {
     matches,
     messages,
     ads,
+    games: [],
+    businesses: [],
   };
 }
 
@@ -522,6 +574,8 @@ class Store {
           matches: reviveDates(parsed.matches || []),
           messages: reviveDates(parsed.messages || []),
           ads: reviveDates(parsed.ads || []),
+          games: reviveDates(parsed.games || []),
+          businesses: reviveDates(parsed.businesses || []),
         };
       }
     } catch (e) {
@@ -573,6 +627,12 @@ class Store {
   }
   public get ads() {
     return this.data.ads;
+  }
+  public get games() {
+    return this.data.games;
+  }
+  public get businesses() {
+    return this.data.businesses;
   }
 }
 
