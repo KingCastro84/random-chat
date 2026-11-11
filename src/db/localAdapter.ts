@@ -134,6 +134,10 @@ function getTableArray(tableName: string): any[] {
       return store.messages;
     case "ads":
       return store.ads;
+    case "games":
+      return store.games;
+    case "businesses":
+      return store.businesses;
     default:
       return [];
   }
