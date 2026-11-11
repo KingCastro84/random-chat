@@ -30,11 +30,19 @@ export async function purgeExpired(matchId: number): Promise<void> {
   }
 }
 
-/** The chat dissolves: every message, attachment and game is deleted for both people. */
+/**
+ * The chat dissolves for both people: every message's text, photo and voice
+ * note is erased, and the game is deleted. Empty rows are kept on purpose so the
+ * home page's "messages exchanged" counter doesn't shrink each time a chat ends;
+ * they hold no text, no file and no link to a conversation.
+ */
 export async function dissolveMatch(matchId: number): Promise<void> {
   const rows = await db.select().from(messages).where(eq(messages.matchId, matchId));
   for (const r of rows) await removeFile(r.fileId);
-  await db.delete(messages).where(eq(messages.matchId, matchId));
+  await db
+    .update(messages)
+    .set({ body: "", kind: "text", fileId: null, mime: null, size: null, durationSec: null })
+    .where(eq(messages.matchId, matchId));
   await db.delete(games).where(eq(games.matchId, matchId));
   await db
     .update(matches)
