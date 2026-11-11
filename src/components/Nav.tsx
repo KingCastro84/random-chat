@@ -6,16 +6,20 @@ import { usePathname } from "next/navigation";
 import { Dice } from "./Dice";
 import { cls } from "@/lib/util";
 import { sound } from "@/lib/sound";
+import { isPro } from "@/lib/plans";
 import type { UserRow } from "@/types";
 
-const LINKS = [
+const LINKS: Array<{ href: string; label: string; accent?: boolean }> = [
   { href: "/", label: "the feed" },
   { href: "/match", label: "the shuffle" },
-  
+  { href: "/upgrade", label: "go pro", accent: true },
 ];
 
 export function Nav({ user }: { user: UserRow | null }) {
   const pathname = usePathname();
+  const pro = isPro(user);
+  // once you're Pro the link becomes "pro" (manage / see your plan)
+  const links = LINKS.map((l) => (l.href === "/upgrade" && pro ? { ...l, label: "pro" } : l));
   const [muted, setMuted] = useState(false);
   const [spinning, setSpinning] = useState(false);
 
@@ -54,7 +58,7 @@ export function Nav({ user }: { user: UserRow | null }) {
         </Link>
 
         <nav className="ml-6 hidden items-center gap-1.5 md:flex">
-          {LINKS.map((l) => {
+          {links.map((l) => {
             const active =
               l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
             return (
@@ -66,7 +70,9 @@ export function Nav({ user }: { user: UserRow | null }) {
                   "rounded-full px-3.5 py-1.5 font-ui text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-150",
                   active
                     ? "border-2 border-ink bg-ink text-cream shadow-hard-sm"
-                    : "text-ink-soft hover:bg-ink/10 hover:text-ink",
+                    : l.accent
+                      ? "text-signal hover:bg-signal/10"
+                      : "text-ink-soft hover:bg-ink/10 hover:text-ink",
                 )}
               >
                 {l.label}
@@ -104,6 +110,11 @@ export function Nav({ user }: { user: UserRow | null }) {
                 <span className="font-ui text-xs font-medium">
                   @{user.handle}
                 </span>
+                {pro && (
+                  <span className="rounded-sm bg-signal px-1 py-px font-ui text-[9px] font-bold tracking-wider text-cream">
+                    PRO
+                  </span>
+                )}
               </Link>
               <button
                 onClick={async () => {
@@ -130,7 +141,7 @@ export function Nav({ user }: { user: UserRow | null }) {
 
       {/* mobile links */}
       <nav className="flex items-center gap-1.5 overflow-x-auto border-t border-ink/15 px-3 py-1.5 md:hidden">
-        {LINKS.map((l) => {
+        {links.map((l) => {
           const active =
             l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
           return (
@@ -140,7 +151,7 @@ export function Nav({ user }: { user: UserRow | null }) {
               onClick={() => sound.click()}
               className={cls(
                 "whitespace-nowrap rounded-full px-3 py-1 font-ui text-[10px] uppercase tracking-[0.14em]",
-                active ? "bg-ink font-bold text-cream" : "text-ink-soft",
+                active ? "bg-ink font-bold text-cream" : l.accent ? "font-bold text-signal" : "text-ink-soft",
               )}
             >
               {l.label}
@@ -150,6 +161,7 @@ export function Nav({ user }: { user: UserRow | null }) {
         {user && (
           <span className="ml-auto whitespace-nowrap font-ui text-[10px] text-ink-faint">
             @{user.handle}
+            {pro && <b className="ml-1 text-signal">PRO</b>}
           </span>
         )}
       </nav>
